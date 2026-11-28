@@ -5,6 +5,7 @@ import '../l10n/app_strings.dart';
 import '../services/api_client.dart';
 import '../services/offerwall_service.dart';
 import '../services/pubscale_offerwall_service.dart';
+import '../services/two_captcha_service.dart';
 import '../services/unity_offerwall_service.dart';
 import '../widgets/design_widgets.dart';
 import '../widgets/quiz_bottom_nav.dart';
@@ -17,11 +18,13 @@ class OfferwallScreen extends StatefulWidget {
     this.service,
     this.unityService,
     this.initialProvider,
+    this.showTapjoy = false,
   });
 
   final OfferwallService? service;
   final UnityOfferwallService? unityService;
   final OfferwallProvider? initialProvider;
+  final bool showTapjoy;
 
   @override
   State<OfferwallScreen> createState() => _OfferwallScreenState();
@@ -150,18 +153,35 @@ class _OfferwallScreenState extends State<OfferwallScreen> {
                         : null,
                   ),
                   const SizedBox(height: 14),
-                  _ProviderButton(
-                    label: 'Tapjoy',
-                    leading: Image.asset(
-                      'assets/figma/tapjoy_logo.png',
-                      width: 90,
-                      height: 43,
+                  if (widget.showTapjoy)
+                    _ProviderButton(
+                      label: 'Tapjoy',
+                      leading: Image.asset(
+                        'assets/figma/tapjoy_logo.png',
+                        width: 90,
+                        height: 43,
+                      ),
+                      loading: _loading == OfferwallProvider.unity,
+                      onPressed: _loading == null
+                          ? () => _open(OfferwallProvider.unity)
+                          : null,
+                    )
+                  else
+                    _ProviderButton(
+                      label: '2Captcha',
+                      leading: const Text(
+                        '2Captcha',
+                        style: TextStyle(
+                          fontFamily: 'DaysOne',
+                          fontSize: 18,
+                          color: QuizColors.purple,
+                        ),
+                      ),
+                      loading: false,
+                      onPressed: _loading == null
+                          ? () => openTwoCaptcha(context)
+                          : null,
                     ),
-                    loading: _loading == OfferwallProvider.unity,
-                    onPressed: _loading == null
-                        ? () => _open(OfferwallProvider.unity)
-                        : null,
-                  ),
                   if (_authRoute != null) ...[
                     const SizedBox(height: 24),
                     FilledButton(

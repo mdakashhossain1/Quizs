@@ -100,6 +100,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: OfferwallScreen(
+          showTapjoy: true,
           unityService: UnityOfferwallService(launcher: (_) async => true),
         ),
       ),
@@ -126,7 +127,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
-        home: const OfferwallScreen(),
+        home: const OfferwallScreen(showTapjoy: true),
         routes: {
           '/signin': (_) => const Scaffold(body: Text('Sign-in destination')),
         },
@@ -150,7 +151,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
-        home: const OfferwallScreen(),
+        home: const OfferwallScreen(showTapjoy: true),
         routes: {
           '/force-change-password': (_) =>
               const Scaffold(body: Text('Password destination')),
@@ -172,6 +173,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: OfferwallScreen(
+          showTapjoy: true,
           unityService: UnityOfferwallService(
             launcher: (_) async {
               fail('A closed screen must not launch the browser.');
@@ -186,6 +188,14 @@ void main() {
     pending.complete(http.Response(jsonEncode({'url': url}), 200));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Tapjoy is hidden and 2Captcha is offered instead', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: OfferwallScreen()));
+    expect(tapjoyButton, findsNothing);
+    expect(find.text('2Captcha'), findsOneWidget);
   });
 
   for (final language in AppLanguageType.values) {

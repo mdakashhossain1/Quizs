@@ -49,6 +49,8 @@ class AppStrings {
       'offerwall_signin_required': 'Please sign in again to open Offerwall.',
       'offerwall_password_required': 'Please update your password to continue.',
       'offerwall_continue': 'Continue',
+      'two_captcha_title': 'Earn Money',
+      'two_captcha_failed': 'Could not open 2Captcha. Please try again.',
       // Common & Navigation
       'home': 'Home',
       'category': 'Category',
@@ -228,6 +230,8 @@ class AppStrings {
       'offerwall_signin_required': 'ऑफ़रवॉल खोलने के लिए फिर से साइन इन करें।',
       'offerwall_password_required': 'आगे बढ़ने के लिए अपना पासवर्ड बदलें।',
       'offerwall_continue': 'आगे बढ़ें',
+      'two_captcha_title': 'पैसे कमाएँ',
+      'two_captcha_failed': '2Captcha नहीं खुल सका। कृपया फिर से प्रयास करें।',
       // Common & Navigation
       'home': 'होम',
       'category': 'श्रेणी',

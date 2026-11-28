@@ -8,6 +8,7 @@ import '../screens/offerwall_screen.dart';
 import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../services/profile_stats_service.dart';
+import '../services/two_captcha_service.dart';
 import '../widgets/design_widgets.dart';
 import '../widgets/illustration.dart';
 import '../widgets/quiz_bottom_nav.dart';
@@ -227,7 +228,7 @@ class _HomeScreenState extends State<HomeScreen> {
         action(context, 'Join a Quiz', '/categories', 37, 576, 337, 155),
         for (final (x, provider) in const [
           (37.0, OfferwallProvider.pubscale),
-          (212.0, OfferwallProvider.unity),
+          (212.0, null),
         ]) ...[
           at(
             x,
@@ -245,11 +246,14 @@ class _HomeScreenState extends State<HomeScreen> {
             162,
             118,
             DesignAction(
-              label:
-                  '${_HomeOfferwallCard.brandName(provider)} ${AppStrings.t('offerwall')}',
-              onTap: () =>
-                  Navigator.of(context)
-                      .pushNamed('/offerwall', arguments: provider),
+              label: provider == null
+                  ? '2Captcha'
+                  : 'PubScale ${AppStrings.t('offerwall')}',
+              onTap: () => provider == null
+                  ? openTwoCaptcha(context)
+                  : Navigator.of(
+                      context,
+                    ).pushNamed('/offerwall', arguments: provider),
             ),
           ),
         ],
@@ -536,29 +540,34 @@ class _DailyChallenge extends StatelessWidget {
 class _HomeOfferwallCard extends StatelessWidget {
   const _HomeOfferwallCard({required this.provider});
 
-  final OfferwallProvider provider;
+  /// Null renders the 2Captcha referral card.
+  final OfferwallProvider? provider;
 
-  static String brandName(OfferwallProvider provider) => switch (provider) {
-    OfferwallProvider.pubscale => 'PubScale',
-    OfferwallProvider.unity => 'Tapjoy',
-  };
-
-  Widget _logo({required double height, double? width}) => switch (provider) {
-    OfferwallProvider.pubscale => SvgPicture.asset(
-      'assets/figma/pubscale_logo_white.svg',
-      width: width,
-      height: height,
-    ),
-    OfferwallProvider.unity => Image.asset(
-      'assets/figma/tapjoy_logo_white.png',
-      width: width,
-      height: height,
-    ),
-  };
+  Widget _logo({required double height, double? width}) => provider == null
+      ? SizedBox(
+          width: width,
+          height: height,
+          child: const FittedBox(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '2Captcha',
+              style: TextStyle(
+                fontFamily: 'DaysOne',
+                fontSize: 18,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        )
+      : SvgPicture.asset(
+          'assets/figma/pubscale_logo_white.svg',
+          width: width,
+          height: height,
+        );
 
   @override
   Widget build(BuildContext context) {
-    final isTapjoy = provider == OfferwallProvider.unity;
+    final isTwoCaptcha = provider == null;
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: Stack(
@@ -569,7 +578,7 @@ class _HomeOfferwallCard extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: isTapjoy
+                  colors: isTwoCaptcha
                       ? const [
                           Color(0xFF1B1530),
                           Color(0xFF3A1673),
@@ -589,7 +598,7 @@ class _HomeOfferwallCard extends StatelessWidget {
             top: -12,
             child: Opacity(opacity: 0.12, child: _logo(width: 96, height: 96)),
           ),
-          if (isTapjoy)
+          if (isTwoCaptcha)
             Positioned(
               top: 10,
               right: 10,
@@ -618,7 +627,9 @@ class _HomeOfferwallCard extends StatelessWidget {
                 _logo(height: 20),
                 const SizedBox(height: 6),
                 Text(
-                  AppStrings.t('offerwall'),
+                  AppStrings.t(
+                    isTwoCaptcha ? 'two_captcha_title' : 'offerwall',
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -669,7 +680,7 @@ class _HomeOfferwallCard extends StatelessWidget {
               ],
             ),
           ),
-          Positioned.fill(child: _ShineSweep(phase: isTapjoy ? 0.5 : 0)),
+          Positioned.fill(child: _ShineSweep(phase: isTwoCaptcha ? 0.5 : 0)),
         ],
       ),
     );
