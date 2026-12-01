@@ -5,6 +5,14 @@ Built with standard **Laravel 12 MVC**, **Blade Templates**, and **Tailwind CSS*
 
 ---
 
+## Plan expiry
+
+The site and API work until the end of `PLAN_VALID_UNTIL` (default `2027-04-01`). After that every request except `/up`, `/terms` and `/privacy` gets a 503 page: "Site is under maintenance. Please renew your plan." The admin panel shows a warning for the last 30 days. No data is deleted.
+
+To renew, set a later date in `.env` (or leave it empty to disable), then run `php artisan config:clear`.
+
+---
+
 ## 🚀 Quick Access
 
 - **Admin Panel URL:** [http://localhost/Quizs/admin/public/admin/login](http://localhost/Quizs/admin/public/admin/login)
