@@ -83,6 +83,8 @@ return [
 
     'timezone' => env('APP_TIMEZONE', 'Asia/Kolkata'),
 
+    'plan_valid_until' => env('PLAN_VALID_UNTIL', '2027-04-01'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
