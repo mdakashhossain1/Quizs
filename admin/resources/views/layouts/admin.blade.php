@@ -235,7 +235,7 @@
 
             @if(($until = config('app.plan_valid_until')) && now()->addDays(30)->gte($until))
                 <div class="mb-4 bg-amber-50 border border-amber-200 text-amber-800 text-sm px-4 py-3 rounded">
-                    Your plan is valid until {{ \Illuminate\Support\Carbon::parse($until)->format('j F Y') }}. Please renew it to avoid interruption.
+                    Your plan is valid until {{ now()->parse($until)->format('j F Y') }}. Please renew it to avoid interruption.
                 </div>
             @endif
 
