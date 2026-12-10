@@ -89,6 +89,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::prefix('team')->name('team.')->group(function () {
         Route::get('/', [TeamController::class, 'index'])->name('index');
         Route::put('/settings', [TeamController::class, 'updateSettings'])->name('settings');
+        Route::get('/users', [TeamController::class, 'searchUsers'])->name('users');
         Route::post('/grant', [TeamController::class, 'grant'])->name('grant');
         Route::delete('/revoke/{user}', [TeamController::class, 'revoke'])->name('revoke');
         Route::delete('/members/{member}', [TeamController::class, 'destroyMember'])->name('members.destroy');
