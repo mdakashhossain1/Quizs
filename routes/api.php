@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\OfferwallController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\QuizApiController;
 use App\Http\Controllers\Api\TargetController;
+use App\Http\Controllers\Api\TeamController;
 use App\Http\Controllers\CronController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -81,6 +82,11 @@ Route::middleware('auth:sanctum')->group(function () {
         });
 
         Route::get('/profile/stats', [ProfileController::class, 'stats']);
+        Route::prefix('team')->group(function () {
+            Route::get('/', [TeamController::class, 'index']);
+            Route::post('/', [TeamController::class, 'store'])->middleware('throttle:30,1');
+            Route::delete('/{member}', [TeamController::class, 'destroy']);
+        });
         Route::get('/achievement', [AchievementController::class, 'summary']);
 
         Route::prefix('attendance')->group(function () {
