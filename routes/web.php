@@ -8,7 +8,6 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DatabaseMigrationController;
 use App\Http\Controllers\Admin\EmailSettingsController;
 use App\Http\Controllers\Admin\FirebaseSettingsController;
-use App\Http\Controllers\Admin\OfferwallController;
 use App\Http\Controllers\Admin\PushNotificationController;
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\QuizAttemptController;
@@ -92,11 +91,10 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::get('/users', [TeamController::class, 'searchUsers'])->name('users');
         Route::post('/grant', [TeamController::class, 'grant'])->name('grant');
         Route::delete('/revoke/{user}', [TeamController::class, 'revoke'])->name('revoke');
+        Route::post('/members/{member}/attendance', [TeamController::class, 'markAttendance'])->name('members.attendance');
         Route::delete('/members/{member}', [TeamController::class, 'destroyMember'])->name('members.destroy');
         Route::get('/{user}', [TeamController::class, 'show'])->whereNumber('user')->name('show');
     });
-
-    Route::get('offerwall', [OfferwallController::class, 'index'])->name('offerwall.index');
 
     Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
     Route::post('attendance', [AttendanceController::class, 'store'])->name('attendance.store');
