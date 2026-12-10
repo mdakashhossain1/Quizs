@@ -1,96 +1,144 @@
 @extends('layouts.admin')
 @section('title', 'Team')
-@section('breadcrumb', 'Control who can add team members in the app')
+@section('breadcrumb', 'Team heads, their members, attendance and points')
 @section('content')
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-    <div class="bg-white border border-gray-200 rounded-lg p-6">
-        <h2 class="text-sm font-bold text-gray-900 mb-4">Team feature visibility</h2>
-        <form action="{{ route('admin.team.settings') }}" method="POST" class="space-y-3">
-            @csrf @method('PUT')
-            @foreach(['hidden' => 'Hidden from everyone', 'all' => 'Visible to all users', 'selected' => 'Visible only to selected users'] as $value => $label)
-                <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                    <input type="radio" name="mode" value="{{ $value }}" {{ $mode === $value ? 'checked' : '' }}>
-                    {{ $label }}
-                </label>
-            @endforeach
-            <div class="flex justify-end pt-3 border-t border-gray-100">
-                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded transition-colors">Save</button>
-            </div>
-        </form>
+<div class="bg-white border border-gray-200 rounded-lg p-6 mb-6">
+    <h2 class="text-sm font-bold text-gray-900 mb-4">Team feature visibility</h2>
+    <form action="{{ route('admin.team.settings') }}" method="POST" class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        @csrf @method('PUT')
+        @foreach(['hidden' => 'Hidden from everyone', 'all' => 'Visible to all users', 'selected' => 'Visible only to selected users'] as $value => $label)
+            <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                <input type="radio" name="mode" value="{{ $value }}" {{ $mode === $value ? 'checked' : '' }}>
+                {{ $label }}
+            </label>
+        @endforeach
+        <button type="submit" class="ml-auto bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded transition-colors">Save</button>
+    </form>
+</div>
+
+<div class="bg-white border border-gray-200 rounded-lg">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <div>
+            <h2 class="text-sm font-bold text-gray-900">Team heads</h2>
+            <p class="text-[11px] text-gray-400">Figures are for the current month. Only the head fills attendance and points in the app.</p>
+        </div>
+        <button type="button" id="add-user-toggle" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded">+ Add User</button>
     </div>
 
-    <div class="bg-white border border-gray-200 rounded-lg p-6">
-        <h2 class="text-sm font-bold text-gray-900 mb-1">Selected users</h2>
-        <p class="text-[11px] text-gray-400 mb-4">Only used when visibility is "selected users".</p>
+    <div id="add-user-panel" class="hidden px-6 py-4 border-b border-gray-100 bg-gray-50">
         <form id="grant-form" action="{{ route('admin.team.grant') }}" method="POST" class="hidden">
             @csrf
             <input type="hidden" name="user_id" id="grant-user-id">
         </form>
-        <div class="relative mb-3" id="user-picker" data-url="{{ route('admin.team.users') }}">
+        <div class="relative max-w-md" id="user-picker" data-url="{{ route('admin.team.users') }}">
             <input type="text" id="user-search" autocomplete="off" placeholder="Search by name, email or username"
                    class="w-full px-3 py-2 text-xs border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
             <div id="user-results" class="hidden absolute z-20 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto"></div>
         </div>
         @error('user_id')
-            <p class="text-red-500 text-xs mb-2">{{ $message }}</p>
+            <p class="text-red-500 text-xs mt-2">{{ $message }}</p>
         @enderror
-        <ul class="divide-y divide-gray-100">
-            @forelse($granted as $user)
-                <li class="flex items-center justify-between py-2 text-xs">
-                    <span>{{ $user->name }} <span class="text-gray-400">{{ $user->email }}</span></span>
-                    <form action="{{ route('admin.team.revoke', $user) }}" method="POST">
-                        @csrf @method('DELETE')
-                        <button type="submit" class="text-red-600 hover:underline">Revoke</button>
-                    </form>
-                </li>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-xs">
+            <thead class="bg-gray-50 text-left text-gray-500">
+                <tr>
+                    <th class="px-4 py-3 w-8"></th>
+                    <th class="px-4 py-3">Head</th>
+                    <th class="px-4 py-3">Email</th>
+                    <th class="px-4 py-3">Members</th>
+                    <th class="px-4 py-3">Attendance</th>
+                    <th class="px-4 py-3">Points</th>
+                    <th class="px-4 py-3">Access</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+            </thead>
+            @forelse($heads as $row)
+                @php($head = $row['user'])
+                @php($s = $row['stats'])
+                <tbody class="border-t border-gray-100" data-head="{{ $head->id }}">
+                    <tr>
+                        <td class="px-4 py-3">
+                            <button type="button" class="tree-toggle text-gray-400 hover:text-gray-700" aria-label="Toggle members">▶</button>
+                        </td>
+                        <td class="px-4 py-3 font-medium text-gray-800">{{ $head->name }}</td>
+                        <td class="px-4 py-3 text-gray-500">{{ $head->email }}</td>
+                        <td class="px-4 py-3">{{ $s['summary']['members'] }}</td>
+                        <td class="px-4 py-3">{{ $s['summary']['attendance_percent'] === null ? '—' : $s['summary']['attendance_percent'].'%' }}</td>
+                        <td class="px-4 py-3">{{ $s['summary']['total_points'] }}</td>
+                        <td class="px-4 py-3">
+                            @if($head->team_access)
+                                <span class="px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200 text-[11px]">On</span>
+                            @else
+                                <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 text-[11px]">Off</span>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <button type="button" class="tree-toggle text-blue-600 hover:underline mr-3">Tree view</button>
+                            <a href="{{ route('admin.team.show', $head) }}" class="text-blue-600 hover:underline mr-3">Dashboard</a>
+                            @if($head->team_access)
+                                <form action="{{ route('admin.team.revoke', $head) }}" method="POST" class="inline" onsubmit="return confirm('Revoke Team access for {{ e($head->name) }}?')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="text-red-600 hover:underline">Revoke</button>
+                                </form>
+                            @endif
+                        </td>
+                    </tr>
+                    <tr class="tree-row hidden bg-gray-50">
+                        <td></td>
+                        <td colspan="7" class="px-4 py-3">
+                            @if($s['members']->isEmpty())
+                                <p class="text-gray-400">No members added yet.</p>
+                            @else
+                                <ul class="border-l-2 border-purple-200 ml-2 pl-4 space-y-2">
+                                    @foreach($s['members'] as $m)
+                                        <li class="flex items-center gap-3">
+                                            <span class="font-medium text-gray-800">{{ $m['name'] ?: $m['email'] }}</span>
+                                            <span class="text-gray-400">{{ $m['phone'] }} · {{ $m['email'] }} · {{ $m['qualification'] }} · <span class="capitalize">{{ $m['gender'] }}</span></span>
+                                            <span class="ml-auto w-20 text-center py-0.5 rounded-full bg-green-50 text-green-700 text-[11px]">Att. {{ $m['attendance_percent'] === null ? '—' : $m['attendance_percent'].'%' }}</span>
+                                            <span class="w-20 text-center py-0.5 rounded-full bg-purple-50 text-purple-700 text-[11px]">{{ $m['points'] }} pts</span>
+                                            <form action="{{ route('admin.team.members.destroy', $m['id']) }}" method="POST" onsubmit="return confirm('Remove this member and all their attendance and points?')">
+                                                @csrf @method('DELETE')
+                                                <button type="submit" class="text-red-600 hover:underline">Remove</button>
+                                            </form>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        </td>
+                    </tr>
+                </tbody>
             @empty
-                <li class="py-2 text-xs text-gray-400">No users selected.</li>
+                <tbody>
+                    <tr><td colspan="8" class="px-4 py-8 text-center text-gray-400">No team heads yet. Use "Add User" to give someone access.</td></tr>
+                </tbody>
             @endforelse
-        </ul>
+        </table>
     </div>
 </div>
 
-<div class="bg-white border border-gray-200 rounded-lg overflow-x-auto">
-    <table class="w-full text-xs">
-        <thead class="bg-gray-50 text-left text-gray-500">
-            <tr>
-                <th class="px-4 py-3">Owner</th>
-                <th class="px-4 py-3">Phone</th>
-                <th class="px-4 py-3">Email</th>
-                <th class="px-4 py-3">Qualification</th>
-                <th class="px-4 py-3">Gender</th>
-                <th class="px-4 py-3">Added</th>
-                <th class="px-4 py-3"></th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100">
-            @forelse($members as $member)
-                <tr>
-                    <td class="px-4 py-3">{{ $member->user?->name }}<div class="text-gray-400">{{ $member->user?->email }}</div></td>
-                    <td class="px-4 py-3">{{ $member->phone }}</td>
-                    <td class="px-4 py-3">{{ $member->email }}</td>
-                    <td class="px-4 py-3">{{ $member->qualification }}</td>
-                    <td class="px-4 py-3 capitalize">{{ $member->gender }}</td>
-                    <td class="px-4 py-3">{{ $member->created_at->format('d M Y') }}</td>
-                    <td class="px-4 py-3 text-right">
-                        <form action="{{ route('admin.team.members.destroy', $member) }}" method="POST" onsubmit="return confirm('Remove this member?')">
-                            @csrf @method('DELETE')
-                            <button type="submit" class="text-red-600 hover:underline">Remove</button>
-                        </form>
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="7" class="px-4 py-6 text-center text-gray-400">No team members yet.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
-</div>
-<div class="mt-4">{{ $members->links() }}</div>
-
 <script>
 (function () {
-    const picker = document.getElementById('user-picker');
+    document.querySelectorAll('tbody[data-head]').forEach(function (body) {
+        const row = body.querySelector('.tree-row');
+        const arrow = body.querySelector('button[aria-label]');
+        body.querySelectorAll('.tree-toggle').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                row.classList.toggle('hidden');
+                arrow.textContent = row.classList.contains('hidden') ? '▶' : '▼';
+            });
+        });
+    });
+
+    const panel = document.getElementById('add-user-panel');
     const input = document.getElementById('user-search');
+    document.getElementById('add-user-toggle').addEventListener('click', function () {
+        panel.classList.toggle('hidden');
+        if (!panel.classList.contains('hidden')) input.focus();
+    });
+
+    const picker = document.getElementById('user-picker');
     const results = document.getElementById('user-results');
     const form = document.getElementById('grant-form');
     const idField = document.getElementById('grant-user-id');
@@ -152,9 +200,7 @@
             .catch(function () { if (id === requestId) message('Could not load users.'); });
     }
 
-    function open() { results.classList.remove('hidden'); search(); }
-
-    input.addEventListener('focus', open);
+    input.addEventListener('focus', function () { results.classList.remove('hidden'); search(); });
     input.addEventListener('input', function () {
         results.classList.remove('hidden');
         clearTimeout(timer);

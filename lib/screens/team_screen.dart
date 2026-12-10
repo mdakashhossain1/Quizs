@@ -4,6 +4,8 @@ import '../l10n/app_strings.dart';
 import '../services/api_client.dart';
 import '../services/team_service.dart';
 import '../widgets/design_widgets.dart';
+import 'team_member_screen.dart';
+import 'team_points_screen.dart';
 
 class TeamScreen extends StatefulWidget {
   const TeamScreen({super.key});
@@ -13,7 +15,10 @@ class TeamScreen extends StatefulWidget {
 }
 
 class _TeamScreenState extends State<TeamScreen> {
-  List<TeamMember> _members = const [];
+  static const _periods = ['this_month', 'prev_month', 'year'];
+
+  String _period = 'this_month';
+  TeamDashboard? _data;
   bool _loading = true;
   bool _failed = false;
 
@@ -29,10 +34,10 @@ class _TeamScreenState extends State<TeamScreen> {
       _failed = false;
     });
     try {
-      final state = await TeamService.instance.fetch();
+      final data = await TeamService.instance.dashboard(_period);
       if (!mounted) return;
       setState(() {
-        _members = state.members;
+        _data = data;
         _loading = false;
       });
     } catch (_) {
@@ -55,21 +60,21 @@ class _TeamScreenState extends State<TeamScreen> {
       ),
       builder: (_) => const _AddMemberSheet(),
     );
-    if (added != null && mounted) {
-      setState(() => _members = [added, ..._members]);
-    }
+    if (added != null && mounted) _load();
   }
 
-  Future<void> _remove(TeamMember member) async {
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await TeamService.instance.remove(member.id);
-      if (mounted) {
-        setState(() => _members = _members.where((m) => m.id != member.id).toList());
-      }
-    } on ApiException catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.message)));
-    }
+  Future<void> _openMember(TeamMember member) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => TeamMemberScreen(member: member)),
+    );
+    if (mounted) _load();
+  }
+
+  Future<void> _openPoints() async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(builder: (_) => const TeamPointsScreen()),
+    );
+    if (saved == true && mounted) _load();
   }
 
   @override
@@ -94,8 +99,9 @@ class _TeamScreenState extends State<TeamScreen> {
   );
 
   Widget _body() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_failed) {
+    final data = _data;
+    if (data == null) {
+      if (_loading) return const Center(child: CircularProgressIndicator());
       return Center(
         child: TextButton(
           onPressed: _load,
@@ -103,54 +109,258 @@ class _TeamScreenState extends State<TeamScreen> {
         ),
       );
     }
-    if (_members.isEmpty) {
-      return Center(child: Text(AppStrings.t('team_empty')));
-    }
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-      itemCount: _members.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 10),
-      itemBuilder: (_, i) {
-        final m = _members[i];
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF7F3FA),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0x0C6703BF)),
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+        children: [
+          _periodChips(),
+          if (_failed)
+            TextButton(onPressed: _load, child: Text(AppStrings.t('team_load_failed'))),
+          const SizedBox(height: 12),
+          _statGrid(data.summary),
+          const SizedBox(height: 14),
+          _chart(data.series),
+          const SizedBox(height: 14),
+          _pointsBanner(data.pointsWindow),
+          const SizedBox(height: 18),
+          Text(
+            AppStrings.t('team_members_title'),
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.w700,
+              fontSize: 16,
+              color: QuizColors.purple,
+            ),
           ),
+          const SizedBox(height: 8),
+          if (data.members.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Center(child: Text(AppStrings.t('team_empty'))),
+            )
+          else
+            for (final m in data.members) _memberTile(m),
+        ],
+      ),
+    );
+  }
+
+  Widget _periodChips() => Wrap(
+    spacing: 8,
+    children: [
+      for (final p in _periods)
+        ChoiceChip(
+          label: Text(AppStrings.t('team_period_$p')),
+          selected: _period == p,
+          selectedColor: QuizColors.purple,
+          labelStyle: TextStyle(color: _period == p ? Colors.white : Colors.black87),
+          onSelected: (_) {
+            if (_period == p) return;
+            setState(() => _period = p);
+            _load();
+          },
+        ),
+    ],
+  );
+
+  Widget _statGrid(TeamSummary s) {
+    final cards = [
+      ('team_stat_members', '${s.members}'),
+      (
+        'team_stat_attendance',
+        s.attendancePercent == null ? '—' : '${s.attendancePercent}%',
+      ),
+      ('team_stat_points', '${s.totalPoints}'),
+      ('team_stat_avg', s.averagePoints.toStringAsFixed(s.averagePoints % 1 == 0 ? 0 : 1)),
+    ];
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisSpacing: 10,
+      mainAxisSpacing: 10,
+      childAspectRatio: 2.2,
+      children: [
+        for (final (key, value) in cards)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF7F3FA),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0x0C6703BF)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w800,
+                    fontSize: 22,
+                    color: QuizColors.purple,
+                  ),
+                ),
+                Text(
+                  AppStrings.t(key),
+                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _chart(List<TeamSeriesPoint> series) {
+    final last = series.length > 6 ? series.sublist(series.length - 6) : series;
+    final maxPoints = last.fold<int>(1, (m, p) => p.points > m ? p.points : m);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F3FA),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0x0C6703BF)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            AppStrings.t('team_chart_points'),
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 110,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final p in last)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text('${p.points}', style: const TextStyle(fontSize: 10)),
+                          const SizedBox(height: 2),
+                          Container(
+                            height: 6 + 70 * p.points / maxPoints,
+                            decoration: const BoxDecoration(
+                              color: QuizColors.purple,
+                              borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(p.label, style: const TextStyle(fontSize: 10, color: Colors.black54)),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _pointsBanner(PointsWindow w) {
+    final text = w.open
+        ? '${AppStrings.t('team_points_open')} ${w.daysLeft}'
+        : '${AppStrings.t('team_points_closed')} ${w.nextOpens ?? ''}';
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: w.open ? const Color(0xFFE8F7EE) : const Color(0xFFFFF6E0),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: w.open ? const Color(0xFF9FD8B6) : const Color(0xFFF0D28A),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 12))),
+          if (w.open) ...[
+            const SizedBox(width: 10),
+            ElevatedButton(
+              onPressed: _openPoints,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: QuizColors.purple,
+                foregroundColor: Colors.white,
+              ),
+              child: Text(AppStrings.t('team_add_points')),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _memberTile(TeamMember m) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Material(
+      color: const Color(0xFFF7F3FA),
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _openMember(m),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
+              CircleAvatar(
+                backgroundColor: const Color(0xFFE4D3F5),
+                child: Text(
+                  m.displayName.characters.first.toUpperCase(),
+                  style: const TextStyle(color: QuizColors.purple, fontWeight: FontWeight.w700),
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      m.email,
+                      m.displayName,
                       style: const TextStyle(
                         fontFamily: 'Poppins',
                         fontWeight: FontWeight.w600,
                         fontSize: 14,
                       ),
                     ),
-                    const SizedBox(height: 2),
                     Text(
-                      '${m.phone} · ${m.qualification} · ${AppStrings.t('gender_${m.gender}')}',
+                      '${m.qualification} · ${m.phone}',
                       style: const TextStyle(fontSize: 12, color: Colors.black54),
                     ),
                   ],
                 ),
               ),
-              IconButton(
-                onPressed: () => _remove(m),
-                icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    m.attendancePercent == null ? '—' : '${m.attendancePercent}%',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    '${m.points} pts',
+                    style: const TextStyle(fontSize: 12, color: Colors.black54),
+                  ),
+                ],
               ),
             ],
           ),
-        );
-      },
-    );
-  }
+        ),
+      ),
+    ),
+  );
 }
 
 class _AddMemberSheet extends StatefulWidget {
@@ -162,6 +372,7 @@ class _AddMemberSheet extends StatefulWidget {
 
 class _AddMemberSheetState extends State<_AddMemberSheet> {
   final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
   final _phone = TextEditingController();
   final _email = TextEditingController();
   final _qualification = TextEditingController();
@@ -171,6 +382,7 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
 
   @override
   void dispose() {
+    _name.dispose();
     _phone.dispose();
     _email.dispose();
     _qualification.dispose();
@@ -185,6 +397,7 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
     });
     try {
       final member = await TeamService.instance.add(
+        name: _name.text.trim(),
         phone: _phone.text.trim(),
         email: _email.text.trim(),
         qualification: _qualification.text.trim(),
@@ -236,6 +449,12 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
               ),
             ),
             const SizedBox(height: 12),
+            TextFormField(
+              controller: _name,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(labelText: AppStrings.t('team_name')),
+              validator: _required,
+            ),
             TextFormField(
               controller: _phone,
               keyboardType: TextInputType.phone,

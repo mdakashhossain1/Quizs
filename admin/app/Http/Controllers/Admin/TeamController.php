@@ -7,6 +7,7 @@ use App\Models\AppSetting;
 use App\Models\TeamMember;
 use App\Models\User;
 use App\Services\TeamAccessService;
+use App\Services\TeamStatsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,10 +18,34 @@ class TeamController extends Controller
 {
     public function index(): View
     {
+        $heads = User::query()
+            ->where('team_access', true)
+            ->orWhereHas('teamMembers')
+            ->orderBy('name')
+            ->get(['id', 'name', 'email', 'login_id', 'team_access'])
+            ->map(fn (User $head) => [
+                'user' => $head,
+                'stats' => TeamStatsService::dashboard($head, 'this_month', false),
+            ]);
+
         return view('admin.team.index', [
             'mode' => TeamAccessService::mode(),
-            'granted' => User::where('team_access', true)->orderBy('name')->get(['id', 'name', 'email']),
-            'members' => TeamMember::with('user:id,name,email')->latest()->paginate(20),
+            'heads' => $heads,
+        ]);
+    }
+
+    public function show(Request $request, User $user): View
+    {
+        abort_unless($user->team_access || $user->teamMembers()->exists(), 404);
+
+        $period = in_array($request->query('period'), TeamStatsService::PERIODS, true)
+            ? $request->query('period')
+            : 'this_month';
+
+        return view('admin.team.show', [
+            'head' => $user,
+            'period' => $period,
+            'data' => TeamStatsService::dashboard($user, $period),
         ]);
     }
 
