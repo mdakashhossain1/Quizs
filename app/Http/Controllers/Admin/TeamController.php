@@ -46,7 +46,7 @@ class TeamController extends Controller
         return view('admin.team.show', [
             'head' => $user,
             'period' => $period,
-            'data' => TeamStatsService::dashboard($user, $period),
+            'data' => TeamStatsService::dashboard($user, $period, true, $request->query('from'), $request->query('to')),
         ]);
     }
 
