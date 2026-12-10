@@ -19,12 +19,11 @@
         <h2 class="text-lg font-bold text-gray-900">{{ $head->name }}</h2>
         <p class="text-xs text-gray-400">{{ $head->email }}</p>
     </div>
-    <div class="flex gap-2">
+    <select onchange="location.href=this.value" class="text-sm border border-gray-300 rounded-lg px-3 py-2 bg-white">
         @foreach($tabs as $key => $label)
-            <a href="{{ route('admin.team.show', ['user' => $head, 'period' => $key]) }}"
-               class="px-3 py-1.5 text-xs rounded-full border {{ $period === $key ? 'bg-purple-700 text-white border-purple-700' : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50' }}">{{ $label }}</a>
+            <option value="{{ route('admin.team.show', ['user' => $head, 'period' => $key]) }}" @selected($period === $key)>{{ $label }}</option>
         @endforeach
-    </div>
+    </select>
 </div>
 
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -81,6 +80,7 @@
                 <th class="px-4 py-3">Gender</th>
                 <th class="px-4 py-3">Attendance</th>
                 <th class="px-4 py-3">Points</th>
+                <th class="px-4 py-3">Mark attendance</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
@@ -93,9 +93,20 @@
                     <td class="px-4 py-3 capitalize">{{ $m['gender'] }}</td>
                     <td class="px-4 py-3">{{ $m['attendance_percent'] === null ? '—' : $m['attendance_percent'].'%' }}</td>
                     <td class="px-4 py-3">{{ $m['points'] }}</td>
+                    <td class="px-4 py-3">
+                        <form method="POST" action="{{ route('admin.team.members.attendance', $m['id']) }}" class="flex items-center gap-1">
+                            @csrf
+                            <input type="date" name="date" value="{{ \App\Services\TeamStatsService::today()->toDateString() }}" max="{{ \App\Services\TeamStatsService::today()->toDateString() }}" class="text-xs border border-gray-300 rounded px-2 py-1">
+                            <select name="status" class="text-xs border border-gray-300 rounded px-2 py-1">
+                                <option value="present">Present</option>
+                                <option value="absent">Absent</option>
+                            </select>
+                            <button class="text-xs px-2 py-1 rounded bg-purple-700 text-white">Save</button>
+                        </form>
+                    </td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="px-4 py-6 text-center text-gray-400">No members yet.</td></tr>
+                <tr><td colspan="8" class="px-4 py-6 text-center text-gray-400">No members yet.</td></tr>
             @endforelse
         </tbody>
     </table>

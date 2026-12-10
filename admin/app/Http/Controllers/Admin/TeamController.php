@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AppSetting;
+use App\Models\TeamAttendance;
 use App\Models\TeamMember;
 use App\Models\User;
 use App\Services\TeamAccessService;
@@ -93,6 +94,21 @@ class TeamController extends Controller
         $user->forceFill(['team_access' => false])->save();
 
         return back()->with('success', 'Access revoked.');
+    }
+
+    public function markAttendance(Request $request, TeamMember $member): RedirectResponse
+    {
+        $data = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.TeamStatsService::today()->toDateString()],
+            'status' => ['required', Rule::in(TeamAttendance::STATUSES)],
+        ]);
+
+        TeamAttendance::updateOrCreate(
+            ['team_member_id' => $member->id, 'date' => $data['date']],
+            ['status' => $data['status']],
+        );
+
+        return back()->with('success', 'Attendance saved.');
     }
 
     public function destroyMember(TeamMember $member): RedirectResponse

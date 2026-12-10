@@ -146,22 +146,22 @@ class _TeamScreenState extends State<TeamScreen> {
     );
   }
 
-  Widget _periodChips() => Wrap(
-    spacing: 8,
-    children: [
+  Widget _periodChips() => DropdownButtonFormField<String>(
+    initialValue: _period,
+    decoration: const InputDecoration(
+      isDense: true,
+      border: OutlineInputBorder(),
+      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    ),
+    items: [
       for (final p in _periods)
-        ChoiceChip(
-          label: Text(AppStrings.t('team_period_$p')),
-          selected: _period == p,
-          selectedColor: QuizColors.purple,
-          labelStyle: TextStyle(color: _period == p ? Colors.white : Colors.black87),
-          onSelected: (_) {
-            if (_period == p) return;
-            setState(() => _period = p);
-            _load();
-          },
-        ),
+        DropdownMenuItem(value: p, child: Text(AppStrings.t('team_period_$p'))),
     ],
+    onChanged: (p) {
+      if (p == null || p == _period) return;
+      setState(() => _period = p);
+      _load();
+    },
   );
 
   Widget _statGrid(TeamSummary s) {
