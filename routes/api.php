@@ -85,7 +85,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('team')->group(function () {
             Route::get('/', [TeamController::class, 'index']);
             Route::post('/', [TeamController::class, 'store'])->middleware('throttle:30,1');
+            Route::get('/dashboard', [TeamController::class, 'dashboard']);
+            Route::post('/points', [TeamController::class, 'savePoints'])->middleware('throttle:30,1');
+            Route::get('/{member}', [TeamController::class, 'show']);
             Route::delete('/{member}', [TeamController::class, 'destroy']);
+            Route::post('/{member}/attendance', [TeamController::class, 'markAttendance'])->middleware('throttle:120,1');
         });
         Route::get('/achievement', [AchievementController::class, 'summary']);
 

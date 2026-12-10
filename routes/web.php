@@ -93,6 +93,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::post('/grant', [TeamController::class, 'grant'])->name('grant');
         Route::delete('/revoke/{user}', [TeamController::class, 'revoke'])->name('revoke');
         Route::delete('/members/{member}', [TeamController::class, 'destroyMember'])->name('members.destroy');
+        Route::get('/{user}', [TeamController::class, 'show'])->whereNumber('user')->name('show');
     });
 
     Route::get('offerwall', [OfferwallController::class, 'index'])->name('offerwall.index');
