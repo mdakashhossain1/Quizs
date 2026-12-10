@@ -7,12 +7,17 @@ use App\Models\TeamAttendance;
 use App\Models\TeamMember;
 use App\Services\TeamAccessService;
 use App\Services\TeamStatsService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class TeamController extends Controller
 {
+    private const MAX_MEMBERS = 500;
+
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -34,7 +39,13 @@ class TeamController extends Controller
 
         return response()->json([
             'success' => true,
-            ...TeamStatsService::dashboard($user, (string) $request->query('period', 'this_month')),
+            ...TeamStatsService::dashboard(
+                $user,
+                (string) $request->query('period', 'this_month'),
+                true,
+                $request->query('from'),
+                $request->query('to'),
+            ),
         ]);
     }
 
@@ -57,18 +68,34 @@ class TeamController extends Controller
     {
         $user = $this->allowedUser($request);
 
+        abort_if(
+            $user->teamMembers()->count() >= self::MAX_MEMBERS,
+            422,
+            'You have reached the maximum number of team members.',
+        );
+
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
+
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
+            'name' => ['required', 'string', 'max:120', 'not_regex:/[<>]/'],
             'phone' => ['required', 'string', 'regex:/^\+?[0-9]{7,15}$/'],
             'email' => [
-                'required', 'email', 'max:255',
-                Rule::unique('team_members', 'email')->where('user_id', $user->id),
+                'required', 'email:rfc', 'max:255',
+                Rule::notIn([Str::lower($user->email)]),
+                Rule::unique('team_members', 'email'),
             ],
-            'qualification' => ['required', 'string', 'max:100'],
+            'qualification' => ['required', 'string', 'max:100', 'not_regex:/[<>]/'],
             'gender' => ['required', Rule::in(TeamMember::GENDERS)],
+        ], [
+            'email.unique' => 'This email is already a member of a team.',
+            'email.not_in' => 'You cannot add your own email as a team member.',
         ]);
 
-        $member = $user->teamMembers()->create($data);
+        try {
+            $member = $user->teamMembers()->create($data);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['email' => 'This email is already a member of a team.']);
+        }
 
         return response()->json(['success' => true, 'member' => $this->payload($member)], 201);
     }

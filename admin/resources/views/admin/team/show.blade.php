@@ -6,7 +6,7 @@
     $s = $data['summary'];
     $series = collect($data['series']);
     $maxPoints = max(1, $series->max('points'));
-    $tabs = ['this_month' => 'This month', 'prev_month' => 'Previous month', 'year' => 'This year'];
+    $tabs = ['today' => 'Today', 'yesterday' => 'Yesterday', 'last_7_days' => 'Last 7 days', 'this_month' => 'This month', 'prev_month' => 'Previous month', 'year' => 'This year', 'custom' => 'Custom range'];
 @endphp
 
 <a href="{{ route('admin.team.index') }}" class="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 mb-4">
@@ -19,11 +19,19 @@
         <h2 class="text-lg font-bold text-gray-900">{{ $head->name }}</h2>
         <p class="text-xs text-gray-400">{{ $head->email }}</p>
     </div>
-    <select onchange="location.href=this.value" class="text-sm border border-gray-300 rounded-lg px-3 py-2 bg-white">
-        @foreach($tabs as $key => $label)
-            <option value="{{ route('admin.team.show', ['user' => $head, 'period' => $key]) }}" @selected($period === $key)>{{ $label }}</option>
-        @endforeach
-    </select>
+    <form method="GET" class="flex flex-wrap items-center gap-2">
+        <select name="period" id="period" onchange="document.getElementById('range').classList.toggle('hidden', this.value !== 'custom'); if (this.value !== 'custom') this.form.submit()" class="text-sm border border-gray-300 rounded-lg px-3 py-2 bg-white">
+            @foreach($tabs as $key => $label)
+                <option value="{{ $key }}" @selected($period === $key)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <span id="range" class="{{ $period === 'custom' ? '' : 'hidden' }} flex items-center gap-2">
+            <input type="date" name="from" value="{{ $data['from'] }}" class="text-sm border border-gray-300 rounded-lg px-2 py-1.5">
+            <span class="text-xs text-gray-400">to</span>
+            <input type="date" name="to" value="{{ $data['to'] }}" class="text-sm border border-gray-300 rounded-lg px-2 py-1.5">
+            <button class="text-sm px-3 py-1.5 rounded-lg bg-purple-700 text-white">Apply</button>
+        </span>
+    </form>
 </div>
 
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">

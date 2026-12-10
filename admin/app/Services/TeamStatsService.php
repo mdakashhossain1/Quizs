@@ -13,7 +13,9 @@ class TeamStatsService
 {
     public const POINTS_WINDOW_START = 20;
     public const POINTS_WINDOW_END = 24;
-    public const PERIODS = ['this_month', 'prev_month', 'year'];
+    public const PERIODS = ['today', 'yesterday', 'last_7_days', 'this_month', 'prev_month', 'year', 'custom'];
+
+    private const MAX_CUSTOM_DAYS = 366;
     private const SERIES_MONTHS = 12;
 
     public static function today(): Carbon
@@ -42,11 +44,15 @@ class TeamStatsService
         ];
     }
 
-    public static function periodRange(string $period, ?Carbon $today = null): array
+    public static function periodRange(string $period, ?Carbon $today = null, ?string $customFrom = null, ?string $customTo = null): array
     {
         $today ??= self::today();
 
         return match ($period) {
+            'today' => [$today->copy()->startOfDay(), $today->copy()->endOfDay()],
+            'yesterday' => [$today->copy()->subDay()->startOfDay(), $today->copy()->subDay()->endOfDay()],
+            'last_7_days' => [$today->copy()->subDays(6)->startOfDay(), $today->copy()->endOfDay()],
+            'custom' => self::customRange($customFrom, $customTo, $today),
             'prev_month' => [
                 $today->copy()->subMonthNoOverflow()->startOfMonth(),
                 $today->copy()->subMonthNoOverflow()->endOfMonth(),
@@ -56,11 +62,16 @@ class TeamStatsService
         };
     }
 
-    public static function dashboard(User $head, string $period = 'this_month', bool $withSeries = true): array
-    {
+    public static function dashboard(
+        User $head,
+        string $period = 'this_month',
+        bool $withSeries = true,
+        ?string $customFrom = null,
+        ?string $customTo = null,
+    ): array {
         $period = in_array($period, self::PERIODS, true) ? $period : 'this_month';
         $today = self::today();
-        [$from, $to] = self::periodRange($period, $today);
+        [$from, $to] = self::periodRange($period, $today, $customFrom, $customTo);
 
         $members = $head->teamMembers()->orderBy('name')->orderBy('id')->get();
         $ids = $members->pluck('id');
@@ -85,6 +96,8 @@ class TeamStatsService
 
         return [
             'period' => $period,
+            'from' => $from->toDateString(),
+            'to' => $to->toDateString(),
             'summary' => [
                 'members' => $members->count(),
                 'attendance_percent' => self::percent($present, $total),
@@ -95,6 +108,22 @@ class TeamStatsService
             'series' => $withSeries ? self::series($ids, $today) : [],
             'points_window' => self::pointsWindow($today),
         ];
+    }
+
+    private static function customRange(?string $from, ?string $to, Carbon $today): array
+    {
+        try {
+            $start = Carbon::createFromFormat('!Y-m-d', (string) $from);
+            $end = Carbon::createFromFormat('!Y-m-d', (string) $to);
+        } catch (\Throwable) {
+            return [$today->copy()->startOfMonth(), $today->copy()->endOfMonth()];
+        }
+
+        if ($end->lt($start) || $start->diffInDays($end) > self::MAX_CUSTOM_DAYS) {
+            return [$today->copy()->startOfMonth(), $today->copy()->endOfMonth()];
+        }
+
+        return [$start->startOfDay(), $end->endOfDay()];
     }
 
     public static function memberMonth(TeamMember $member, int $year, int $month): array

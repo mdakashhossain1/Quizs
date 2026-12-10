@@ -4,6 +4,7 @@ import '../l10n/app_strings.dart';
 import '../services/api_client.dart';
 import '../services/team_service.dart';
 import '../widgets/design_widgets.dart';
+import '../widgets/team_widgets.dart';
 
 class TeamPointsScreen extends StatefulWidget {
   const TeamPointsScreen({super.key});
@@ -84,7 +85,9 @@ class _TeamPointsScreenState extends State<TeamPointsScreen> {
     });
     try {
       await TeamService.instance.savePoints(values);
-      messenger.showSnackBar(SnackBar(content: Text(AppStrings.t('team_points_saved'))));
+      messenger.showSnackBar(
+        SnackBar(content: Text(AppStrings.t('team_points_saved'))),
+      );
       navigator.pop(true);
     } on ApiException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -97,15 +100,8 @@ class _TeamPointsScreenState extends State<TeamPointsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFFCFAFE),
-    appBar: AppBar(
-      backgroundColor: QuizColors.darkPurple,
-      foregroundColor: Colors.white,
-      title: Text(
-        AppStrings.t('team_add_points'),
-        style: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700),
-      ),
-    ),
+    backgroundColor: TeamTheme.background,
+    appBar: TeamTheme.appBar(AppStrings.t('team_add_points')),
     body: _body(),
   );
 
@@ -124,67 +120,93 @@ class _TeamPointsScreenState extends State<TeamPointsScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: window.open ? const Color(0xFFE8F7EE) : const Color(0xFFFFF6E0),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            window.open
-                ? '${AppStrings.t('team_points_open')} ${window.daysLeft}'
-                : '${AppStrings.t('team_points_closed')} ${window.nextOpens ?? ''}',
-            style: const TextStyle(fontSize: 12),
-          ),
+        TeamNotice(
+          open: window.open,
+          text: window.open
+              ? '${AppStrings.t('team_points_open')} ${window.daysLeft}'
+              : '${AppStrings.t('team_points_closed')} ${window.nextOpens ?? ''}',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         for (final m in data.members)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    m.displayName,
-                    style: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600),
-                  ),
-                ),
-                SizedBox(
-                  width: 110,
-                  child: TextField(
-                    controller: _controllers[m.id],
-                    enabled: window.open && !_saving,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      hintText: AppStrings.t('team_points_hint'),
-                      isDense: true,
-                      border: const OutlineInputBorder(),
+            child: TeamCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                children: [
+                  TeamAvatar(m.displayName, size: 38),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      m.displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        color: TeamTheme.ink,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  SizedBox(
+                    width: 104,
+                    child: TextField(
+                      controller: _controllers[m.id],
+                      enabled: window.open && !_saving,
+                      keyboardType: TextInputType.number,
+                      textAlign: TextAlign.center,
+                      decoration: InputDecoration(
+                        hintText: AppStrings.t('team_points_hint'),
+                        isDense: true,
+                        filled: true,
+                        fillColor: TeamTheme.neutralSoft,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(
+                            color: QuizColors.purple,
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+            child: Text(_error!, style: const TextStyle(color: TeamTheme.bad)),
           ),
         if (_failed)
-          TextButton(onPressed: _load, child: Text(AppStrings.t('team_load_failed'))),
+          TextButton(
+            onPressed: _load,
+            child: Text(AppStrings.t('team_load_failed')),
+          ),
         const SizedBox(height: 8),
-        ElevatedButton(
+        FilledButton(
           onPressed: window.open && !_saving ? _save : null,
-          style: ElevatedButton.styleFrom(
+          style: FilledButton.styleFrom(
             backgroundColor: QuizColors.purple,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 14),
+            padding: const EdgeInsets.symmetric(vertical: 15),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
           child: _saving
               ? const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
                 )
               : Text(AppStrings.t('team_save_points')),
         ),

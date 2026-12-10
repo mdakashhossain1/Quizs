@@ -74,11 +74,12 @@ class TeamSeriesPoint {
   final int points;
   final int attendancePercent;
 
-  factory TeamSeriesPoint.fromJson(Map<String, dynamic> json) => TeamSeriesPoint(
-    label: json['label'] as String? ?? '',
-    points: json['points'] as int? ?? 0,
-    attendancePercent: json['attendance_percent'] as int? ?? 0,
-  );
+  factory TeamSeriesPoint.fromJson(Map<String, dynamic> json) =>
+      TeamSeriesPoint(
+        label: json['label'] as String? ?? '',
+        points: json['points'] as int? ?? 0,
+        attendancePercent: json['attendance_percent'] as int? ?? 0,
+      );
 }
 
 class PointsWindow {
@@ -122,7 +123,9 @@ class TeamDashboard {
 
   factory TeamDashboard.fromJson(Map<String, dynamic> json) => TeamDashboard(
     period: json['period'] as String? ?? 'this_month',
-    summary: TeamSummary.fromJson(json['summary'] as Map<String, dynamic>? ?? {}),
+    summary: TeamSummary.fromJson(
+      json['summary'] as Map<String, dynamic>? ?? {},
+    ),
     members: (json['members'] as List? ?? const [])
         .map((m) => TeamMember.fromJson(m as Map<String, dynamic>))
         .toList(),
@@ -181,8 +184,17 @@ class TeamService {
     return TeamState(enabled: data['enabled'] == true, members: members);
   }
 
-  Future<TeamDashboard> dashboard(String period) async {
-    final data = await ApiClient.instance.get('/team/dashboard?period=$period');
+  Future<TeamDashboard> dashboard(
+    String period, {
+    DateTime? from,
+    DateTime? to,
+  }) async {
+    final range = period == 'custom' && from != null && to != null
+        ? '&from=${dateKey(from)}&to=${dateKey(to)}'
+        : '';
+    final data = await ApiClient.instance.get(
+      '/team/dashboard?period=$period$range',
+    );
     return TeamDashboard.fromJson(data);
   }
 
@@ -209,7 +221,9 @@ class TeamService {
   Future<void> remove(int id) => ApiClient.instance.delete('/team/$id');
 
   Future<MemberMonth> memberMonth(int id, int year, int month) async {
-    final data = await ApiClient.instance.get('/team/$id?year=$year&month=$month');
+    final data = await ApiClient.instance.get(
+      '/team/$id?year=$year&month=$month',
+    );
     return MemberMonth.fromJson(data);
   }
 
@@ -219,13 +233,14 @@ class TeamService {
         body: {'date': dateKey(date), 'status': present ? 'present' : 'absent'},
       );
 
-  Future<void> savePoints(Map<int, int> pointsByMember) => ApiClient.instance.post(
-    '/team/points',
-    body: {
-      'points': [
-        for (final e in pointsByMember.entries)
-          {'member_id': e.key, 'points': e.value},
-      ],
-    },
-  );
+  Future<void> savePoints(Map<int, int> pointsByMember) =>
+      ApiClient.instance.post(
+        '/team/points',
+        body: {
+          'points': [
+            for (final e in pointsByMember.entries)
+              {'member_id': e.key, 'points': e.value},
+          ],
+        },
+      );
 }

@@ -52,7 +52,11 @@ class _FakeTeamBackend {
     final method = request.method;
 
     if (path == '/team' && method == 'GET') {
-      return json({'success': true, 'enabled': enabled, 'members': enabled ? members : []});
+      return json({
+        'success': true,
+        'enabled': enabled,
+        'members': enabled ? members : [],
+      });
     }
     if (path == '/team/dashboard' && method == 'GET') {
       return json({
@@ -66,8 +70,20 @@ class _FakeTeamBackend {
         },
         'members': members,
         'series': [
-          for (final (i, l) in ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexed)
-            {'month': '2026-${i + 7}', 'label': l, 'points': (i + 1) * 20, 'attendance_percent': 70},
+          for (final (i, l) in [
+            'Jul',
+            'Aug',
+            'Sep',
+            'Oct',
+            'Nov',
+            'Dec',
+          ].indexed)
+            {
+              'month': '2026-${i + 7}',
+              'label': l,
+              'points': (i + 1) * 20,
+              'attendance_percent': 70,
+            },
         ],
         'points_window': _window,
       });
@@ -75,7 +91,12 @@ class _FakeTeamBackend {
     if (path == '/team' && method == 'POST') {
       final body = jsonDecode(request.body) as Map<String, dynamic>;
       addedBodies.add(body);
-      final member = {'id': 2, ...body, 'attendance_percent': null, 'points': 0};
+      final member = {
+        'id': 2,
+        ...body,
+        'attendance_percent': null,
+        'points': 0,
+      };
       members.add(member);
       return json({'success': true, 'member': member}, 201);
     }
@@ -132,20 +153,21 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('Profile shows the My Team tile only when the feature is enabled', (
-    tester,
-  ) async {
-    useBackend(_FakeTeamBackend(enabled: true));
-    await tester.pumpWidget(const MaterialApp(home: ProfileScreen()));
-    await tester.pumpAndSettle(const Duration(seconds: 1));
-    expect(find.text('My Team'), findsOneWidget);
+  testWidgets(
+    'Profile shows the My Team tile only when the feature is enabled',
+    (tester) async {
+      useBackend(_FakeTeamBackend(enabled: true));
+      await tester.pumpWidget(const MaterialApp(home: ProfileScreen()));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(find.text('My Team'), findsOneWidget);
 
-    useBackend(_FakeTeamBackend(enabled: false));
-    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
-    await tester.pumpWidget(const MaterialApp(home: ProfileScreen()));
-    await tester.pumpAndSettle(const Duration(seconds: 1));
-    expect(find.text('My Team'), findsNothing);
-  });
+      useBackend(_FakeTeamBackend(enabled: false));
+      await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+      await tester.pumpWidget(const MaterialApp(home: ProfileScreen()));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      expect(find.text('My Team'), findsNothing);
+    },
+  );
 
   testWidgets('Team screen shows the dashboard summary, chart and members', (
     tester,
@@ -164,6 +186,28 @@ void main() {
     expect(find.text('120 pts'), findsOneWidget);
   });
 
+  testWidgets('Period dropdown offers day, week and custom ranges', (
+    tester,
+  ) async {
+    tallScreen(tester);
+    useBackend(_FakeTeamBackend(enabled: true));
+    await tester.pumpWidget(const MaterialApp(home: TeamScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    for (final label in [
+      'Today',
+      'Yesterday',
+      'Last 7 days',
+      'Previous month'.replaceFirst('Previous', 'Last'),
+      'This year',
+      'Custom range',
+    ]) {
+      expect(find.text(label), findsWidgets);
+    }
+  });
+
   testWidgets('Points banner explains the 20th-24th window when closed', (
     tester,
   ) async {
@@ -180,7 +224,9 @@ void main() {
     tester,
   ) async {
     tallScreen(tester);
-    final backend = useBackend(_FakeTeamBackend(enabled: true, windowOpen: true));
+    final backend = useBackend(
+      _FakeTeamBackend(enabled: true, windowOpen: true),
+    );
     await tester.pumpWidget(const MaterialApp(home: TeamScreen()));
     await tester.pumpAndSettle();
 
@@ -209,7 +255,7 @@ void main() {
 
     expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
     expect(
-      tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNull,
     );
   });
@@ -255,7 +301,9 @@ void main() {
     tallScreen(tester);
     final backend = useBackend(_FakeTeamBackend(enabled: true));
     final member = TeamMember.fromJson(backend.members.first);
-    await tester.pumpWidget(MaterialApp(home: TeamMemberScreen(member: member)));
+    await tester.pumpWidget(
+      MaterialApp(home: TeamMemberScreen(member: member)),
+    );
     await tester.pumpAndSettle();
 
     final today = TeamService.dateKey(DateTime.now());
@@ -275,14 +323,18 @@ void main() {
   testWidgets('Member screen cannot move into a future month', (tester) async {
     final backend = useBackend(_FakeTeamBackend(enabled: true));
     final member = TeamMember.fromJson(backend.members.first);
-    await tester.pumpWidget(MaterialApp(home: TeamMemberScreen(member: member)));
+    await tester.pumpWidget(
+      MaterialApp(home: TeamMemberScreen(member: member)),
+    );
     await tester.pumpAndSettle();
 
     final next = find.widgetWithIcon(IconButton, Icons.chevron_right_rounded);
     expect(tester.widget<IconButton>(next).onPressed, isNull);
   });
 
-  testWidgets('Member screen removes the member after confirming', (tester) async {
+  testWidgets('Member screen removes the member after confirming', (
+    tester,
+  ) async {
     tallScreen(tester);
     final backend = useBackend(_FakeTeamBackend(enabled: true));
     final member = TeamMember.fromJson(backend.members.first);
@@ -291,7 +343,9 @@ void main() {
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => TeamMemberScreen(member: member)),
+              MaterialPageRoute<void>(
+                builder: (_) => TeamMemberScreen(member: member),
+              ),
             ),
             child: const Text('open'),
           ),

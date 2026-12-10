@@ -11,7 +11,8 @@ class AppLanguage extends ChangeNotifier {
   AppLanguageType get language => _language;
   bool get isHindi => _language == AppLanguageType.hindi;
   String get code => _language == AppLanguageType.hindi ? 'hi' : 'en';
-  String get displayName => _language == AppLanguageType.hindi ? 'हिंदी' : 'English';
+  String get displayName =>
+      _language == AppLanguageType.hindi ? 'हिंदी' : 'English';
 
   void setLanguage(AppLanguageType lang) {
     if (_language != lang) {
@@ -44,8 +45,10 @@ class AppStrings {
       'offerwall_browse': 'Browse offers from our partner.',
       'offerwall_choose': 'Choose an offer partner to browse offers.',
       'offerwall_open': 'Open Offerwall',
-      'offerwall_unavailable': 'Offerwall is currently unavailable. Please try again later.',
-      'offerwall_failed': 'Could not open Offerwall. Check your connection and try again.',
+      'offerwall_unavailable':
+          'Offerwall is currently unavailable. Please try again later.',
+      'offerwall_failed':
+          'Could not open Offerwall. Check your connection and try again.',
       'offerwall_signin_required': 'Please sign in again to open Offerwall.',
       'offerwall_password_required': 'Please update your password to continue.',
       'offerwall_continue': 'Continue',
@@ -69,6 +72,10 @@ class AppStrings {
       'gender_female': 'Female',
       'gender_other': 'Other',
       'team_name': 'Name',
+      'team_period_today': 'Today',
+      'team_period_yesterday': 'Yesterday',
+      'team_period_last_7_days': 'Last 7 days',
+      'team_period_custom': 'Custom range',
       'team_period_this_month': 'This month',
       'team_period_prev_month': 'Last month',
       'team_period_year': 'This year',
@@ -90,7 +97,8 @@ class AppStrings {
       'team_mark_for': 'Mark attendance for',
       'team_attendance_saved': 'Attendance saved',
       'team_remove_member': 'Remove member',
-      'team_remove_confirm': 'Remove this member and all their attendance and points?',
+      'team_remove_confirm':
+          'Remove this member and all their attendance and points?',
       'team_cancel': 'Cancel',
       // Common & Navigation
       'home': 'Home',
@@ -100,7 +108,6 @@ class AppStrings {
       'attendance': 'Attendance',
       'back': 'Back',
       'advertisement': 'ADVERTISEMENT',
-
 
       // Home Screen
       'welcome': 'Welcome',
@@ -192,7 +199,8 @@ class AppStrings {
 
       // Authentication Screens (Sign Up, Sign In, Verify Code)
       'create_account': 'Create Account',
-      'signup_subtitle': 'Fill your information below or register\nwith your social account',
+      'signup_subtitle':
+          'Fill your information below or register\nwith your social account',
       'name_label': 'Name',
       'name_placeholder': 'Ex. Aman Gupta',
       'email_label': 'Email',
@@ -254,7 +262,8 @@ class AppStrings {
       'updated_by_admin': 'Updated by school administration',
       'attendance_log': 'Attendance Log',
       'no_attendance_recorded': 'No Attendance Recorded Yet',
-      'no_attendance_sub': 'Your attendance records will appear here as your teachers mark it.',
+      'no_attendance_sub':
+          'Your attendance records will appear here as your teachers mark it.',
       'official_attendance_entry': 'Official Attendance Entry',
       'could_not_load_attendance': 'Could not load attendance data.',
       'check_internet_connection': 'Please check your internet connection.',
@@ -266,7 +275,8 @@ class AppStrings {
       'offerwall_browse': 'हमारे पार्टनर के ऑफ़र देखें।',
       'offerwall_choose': 'ऑफ़र देखने के लिए एक पार्टनर चुनें।',
       'offerwall_open': 'ऑफ़रवॉल खोलें',
-      'offerwall_unavailable': 'ऑफ़रवॉल अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।',
+      'offerwall_unavailable':
+          'ऑफ़रवॉल अभी उपलब्ध नहीं है। कृपया बाद में प्रयास करें।',
       'offerwall_failed': 'ऑफ़रवॉल नहीं खुल सका। अपना इंटरनेट कनेक्शन जाँचें और फिर प्रयास करें।',
       'offerwall_signin_required': 'ऑफ़रवॉल खोलने के लिए फिर से साइन इन करें।',
       'offerwall_password_required': 'आगे बढ़ने के लिए अपना पासवर्ड बदलें।',
@@ -291,6 +301,10 @@ class AppStrings {
       'gender_female': 'महिला',
       'gender_other': 'अन्य',
       'team_name': 'नाम',
+      'team_period_today': 'आज',
+      'team_period_yesterday': 'कल',
+      'team_period_last_7_days': 'पिछले 7 दिन',
+      'team_period_custom': 'अपनी तारीख चुनें',
       'team_period_this_month': 'इस महीने',
       'team_period_prev_month': 'पिछला महीना',
       'team_period_year': 'इस साल',
@@ -301,7 +315,8 @@ class AppStrings {
       'team_chart_points': 'पॉइंट्स – पिछले 6 महीने',
       'team_members_title': 'सदस्य',
       'team_add_points': 'पॉइंट्स डालें',
-      'team_points_open': 'पॉइंट्स भरने की अवधि चालू है (20–24 तारीख)। बचे दिन:',
+      'team_points_open':
+          'पॉइंट्स भरने की अवधि चालू है (20–24 तारीख)। बचे दिन:',
       'team_points_closed': 'पॉइंट्स सिर्फ़ हर महीने की 20 से 24 तारीख के बीच भरे जा सकते हैं। अगली बार शुरू होगा',
       'team_points_hint': 'पॉइंट्स',
       'team_save_points': 'पॉइंट्स सेव करें',
@@ -312,7 +327,8 @@ class AppStrings {
       'team_mark_for': 'इस दिन की उपस्थिति लगाएँ',
       'team_attendance_saved': 'उपस्थिति सेव हो गई',
       'team_remove_member': 'सदस्य हटाएँ',
-      'team_remove_confirm': 'इस सदस्य को और उसकी सारी उपस्थिति व पॉइंट्स को हटाएँ?',
+      'team_remove_confirm':
+          'इस सदस्य को और उसकी सारी उपस्थिति व पॉइंट्स को हटाएँ?',
       'team_cancel': 'रद्द करें',
       // Common & Navigation
       'home': 'होम',
@@ -322,7 +338,6 @@ class AppStrings {
       'attendance': 'उपस्थिति',
       'back': 'वापस',
       'advertisement': 'विज्ञापन',
-
 
       // Home Screen
       'welcome': 'स्वागत है',
@@ -414,7 +429,8 @@ class AppStrings {
 
       // Authentication Screens (Sign Up, Sign In, Verify Code)
       'create_account': 'खाता बनाएं',
-      'signup_subtitle': 'नीचे अपनी जानकारी भरें या\nअपने सोशल खाते से रजिस्टर करें',
+      'signup_subtitle':
+          'नीचे अपनी जानकारी भरें या\nअपने सोशल खाते से रजिस्टर करें',
       'name_label': 'नाम',
       'name_placeholder': 'उदा. अमन गुप्ता',
       'email_label': 'ईमेल',
@@ -433,13 +449,15 @@ class AppStrings {
       'sign_in_link': 'साइन इन करें',
       'sign_up_link': 'साइन अप करें',
       'welcome_back': 'वापसी पर स्वागत है',
-      'welcome_back_subtitle': 'क्या आप अपने ज्ञान का परीक्षण करने के लिए तैयार हैं?',
+      'welcome_back_subtitle':
+          'क्या आप अपने ज्ञान का परीक्षण करने के लिए तैयार हैं?',
       'forgot_password': 'पासवर्ड भूल गए?',
       'forgot_password_subtitle': 'अपना पंजीकृत ईमेल दर्ज करें और हम पासवर्ड रीसेट करने के लिए सत्यापन कोड भेजेंगे।',
       'send_code_btn': 'रीसेट कोड भेजें',
       'remember_password': 'क्या आपको अपना पासवर्ड याद है?',
       'verify_code': 'कोड सत्यापित करें',
-      'verify_code_subtitle': 'कृपया वह कोड दर्ज करें जो हमने अभी ईमेल पर भेजा है',
+      'verify_code_subtitle':
+          'कृपया वह कोड दर्ज करें जो हमने अभी ईमेल पर भेजा है',
       'dont_receive_otp': 'ओटीपी नहीं मिला?',
       'resend_code': 'कोड पुनः भेजें',
       'verify_btn': 'सत्यापित करें',
@@ -476,7 +494,8 @@ class AppStrings {
       'updated_by_admin': 'स्कूल प्रशासन द्वारा अद्यतन',
       'attendance_log': 'उपस्थिति रिकॉर्ड',
       'no_attendance_recorded': 'अभी तक कोई उपस्थिति दर्ज नहीं है',
-      'no_attendance_sub': 'जब आपके शिक्षक उपस्थिति दर्ज करेंगे, तो वह यहां दिखाई देगी।',
+      'no_attendance_sub':
+          'जब आपके शिक्षक उपस्थिति दर्ज करेंगे, तो वह यहां दिखाई देगी।',
       'official_attendance_entry': 'आधिकारिक उपस्थिति प्रविष्टि',
       'could_not_load_attendance': 'उपस्थिति डेटा लोड नहीं हो सका।',
       'check_internet_connection': 'कृपया अपना इंटरनेट कनेक्शन जांचें।',
