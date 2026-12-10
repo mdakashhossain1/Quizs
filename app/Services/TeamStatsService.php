@@ -141,7 +141,7 @@ class TeamStatsService
         return [
             'year' => $year,
             'month' => $month,
-            'days' => $days,
+            'days' => (object) $days->all(),
             'attendance_percent' => self::percent($present, $days->count()),
             'points' => (int) ($member->points()->where('year', $year)->where('month', $month)->value('points') ?? 0),
             'points_window' => self::pointsWindow(),
