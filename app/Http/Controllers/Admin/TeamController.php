@@ -45,7 +45,7 @@ class TeamController extends Controller
 
     public function revoke(User $user): RedirectResponse
     {
-        $user->update(['team_access' => false]);
+        $user->forceFill(['team_access' => false])->save();
 
         return back()->with('success', 'Access revoked.');
     }
