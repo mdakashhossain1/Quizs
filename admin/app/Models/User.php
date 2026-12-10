@@ -72,8 +72,14 @@ class User extends Authenticatable
             'streak' => 'integer',
             'score' => 'integer',
             'custom_daily_target' => 'integer',
+            'team_access' => 'boolean',
             'last_active_at' => 'datetime',
         ];
+    }
+
+    public function teamMembers(): HasMany
+    {
+        return $this->hasMany(TeamMember::class);
     }
 
     public function quizAttempts(): HasMany

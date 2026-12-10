@@ -8,6 +8,7 @@ import '../screens/offerwall_screen.dart';
 import '../services/app_update_service.dart';
 import '../services/auth_service.dart';
 import '../services/profile_stats_service.dart';
+import '../services/silencio_service.dart';
 import '../services/two_captcha_service.dart';
 import '../widgets/design_widgets.dart';
 import '../widgets/illustration.dart';
@@ -47,8 +48,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: AppLanguage.instance,
     builder: (context, _) => DesignCanvas(
-      adTop: 890,
-      adAfter: 875,
+      adTop: 975,
+      adAfter: 960,
       color: const Color(0xFFFCFAFE),
       bottomNav: QuizBottomNav(
         initialIndex: 0,
@@ -257,6 +258,26 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ],
+        at(
+          37,
+          877,
+          337,
+          72,
+          const AnimatedSection(
+            delay: Duration(milliseconds: 180),
+            child: _HomeSilencioCard(),
+          ),
+        ),
+        at(
+          37,
+          877,
+          337,
+          72,
+          DesignAction(
+            label: 'Silencio AI',
+            onTap: () => openSilencio(context),
+          ),
+        ),
       ],
     ),
   );
@@ -685,6 +706,92 @@ class _HomeOfferwallCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _HomeSilencioCard extends StatelessWidget {
+  const _HomeSilencioCard();
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(16),
+    child: Stack(
+      children: [
+        const Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF0F2623), Color(0xFF135A52), Color(0xFF3A1673)],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 14, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Silencio AI',
+                      style: TextStyle(
+                        fontFamily: 'DaysOne',
+                        fontSize: 18,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      AppStrings.t('silencio_title'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 12,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF5FC3BA),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      AppLanguage.instance.isHindi ? 'खोलें' : 'Open',
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                        color: Color(0xFF0F2623),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 14,
+                      color: Color(0xFF0F2623),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Positioned.fill(child: _ShineSweep(phase: 0.25)),
+      ],
+    ),
+  );
 }
 
 class _ShineSweep extends StatefulWidget {
