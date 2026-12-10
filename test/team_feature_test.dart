@@ -115,7 +115,7 @@ class _FakeTeamBackend {
         'success': true,
         'year': int.parse(request.url.queryParameters['year']!),
         'month': int.parse(request.url.queryParameters['month']!),
-        'days': <String, String>{},
+        'days': <String>[],
         'attendance_percent': 90,
         'points': 120,
         'points_window': _window,

@@ -115,8 +115,10 @@ class TeamController extends Controller
 
         $today = TeamStatsService::today()->toDateString();
         $data = $request->validate([
-            'date' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.$today],
+            'date' => ['required', 'date_format:Y-m-d', Rule::in([$today])],
             'status' => ['required', Rule::in(TeamAttendance::STATUSES)],
+        ], [
+            'date.in' => 'Attendance can only be marked for today.',
         ]);
 
         $member->attendances()->updateOrCreate(['date' => $data['date']], ['status' => $data['status']]);

@@ -19,7 +19,6 @@ class _TeamMemberScreenState extends State<TeamMemberScreen> {
   late DateTime _month;
   late final DateTime _today;
   MemberMonth? _data;
-  DateTime? _selected;
   bool _loading = true;
   bool _failed = false;
   bool _saving = false;
@@ -30,7 +29,6 @@ class _TeamMemberScreenState extends State<TeamMemberScreen> {
     final now = DateTime.now();
     _today = DateTime(now.year, now.month, now.day);
     _month = DateTime(now.year, now.month);
-    _selected = _today;
     _load();
   }
 
@@ -68,15 +66,13 @@ class _TeamMemberScreenState extends State<TeamMemberScreen> {
     if (next.isAfter(DateTime(_today.year, _today.month))) return;
     setState(() {
       _month = next;
-      _selected = _isCurrentMonth ? _today : null;
       _data = null;
     });
     _load();
   }
 
   Future<void> _mark(bool present) async {
-    final day = _selected;
-    if (day == null) return;
+    final day = _today;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
     try {
@@ -284,14 +280,14 @@ class _TeamMemberScreenState extends State<TeamMemberScreen> {
             ],
           ),
         ),
-        if (_selected != null) ...[
+        ...[
           const SizedBox(height: 14),
           TeamCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${AppStrings.t('team_mark_for')} ${TeamService.dateKey(_selected!)}',
+                  '${AppStrings.t('team_mark_for')} ${TeamService.dateKey(_today)}',
                   style: const TextStyle(fontSize: 13, color: TeamTheme.muted),
                 ),
                 const SizedBox(height: 12),
@@ -381,33 +377,25 @@ class _TeamMemberScreenState extends State<TeamMemberScreen> {
   Widget _dayCell(DateTime day, MemberMonth data) {
     final status = data.days[TeamService.dateKey(day)];
     final future = day.isAfter(_today);
-    final selected = _selected != null && _selected == day;
     final isToday = day == _today;
     final (bg, fg) = status == 'present'
         ? (TeamTheme.goodSoft, TeamTheme.good)
         : status == 'absent'
         ? (TeamTheme.badSoft, TeamTheme.bad)
         : (TeamTheme.neutralSoft, TeamTheme.ink);
-    return GestureDetector(
-      onTap: future ? null : () => setState(() => _selected = day),
-      child: Container(
-        decoration: BoxDecoration(
-          color: future ? Colors.transparent : bg,
-          shape: BoxShape.circle,
-          border: selected
-              ? Border.all(color: QuizColors.purple, width: 2)
-              : isToday
-              ? Border.all(color: QuizColors.purple.withValues(alpha: 0.4))
-              : null,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          '${day.day}',
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: status != null ? FontWeight.w700 : FontWeight.w500,
-            color: future ? TeamTheme.muted.withValues(alpha: 0.5) : fg,
-          ),
+    return Container(
+      decoration: BoxDecoration(
+        color: future ? Colors.transparent : bg,
+        shape: BoxShape.circle,
+        border: isToday ? Border.all(color: QuizColors.purple, width: 2) : null,
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        '${day.day}',
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: status != null ? FontWeight.w700 : FontWeight.w500,
+          color: future ? TeamTheme.muted.withValues(alpha: 0.5) : fg,
         ),
       ),
     );

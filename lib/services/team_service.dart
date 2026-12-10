@@ -158,9 +158,9 @@ class MemberMonth {
   factory MemberMonth.fromJson(Map<String, dynamic> json) => MemberMonth(
     year: json['year'] as int,
     month: json['month'] as int,
-    days: (json['days'] as Map? ?? const {}).map(
-      (k, v) => MapEntry(k as String, v as String),
-    ),
+    days: json['days'] is Map
+        ? (json['days'] as Map).map((k, v) => MapEntry('$k', '$v'))
+        : const {},
     attendancePercent: json['attendance_percent'] as int?,
     points: json['points'] as int? ?? 0,
     pointsWindow: PointsWindow.fromJson(
