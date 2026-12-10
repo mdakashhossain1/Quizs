@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\QuizAttemptController;
 use App\Http\Controllers\Admin\QuizController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\TargetController;
+use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\TurnstileSettingsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\LegalController;
@@ -85,6 +86,13 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     });
 
     Route::get('targets', [TargetController::class, 'index'])->name('targets.index');
+    Route::prefix('team')->name('team.')->group(function () {
+        Route::get('/', [TeamController::class, 'index'])->name('index');
+        Route::put('/settings', [TeamController::class, 'updateSettings'])->name('settings');
+        Route::post('/grant', [TeamController::class, 'grant'])->name('grant');
+        Route::delete('/revoke/{user}', [TeamController::class, 'revoke'])->name('revoke');
+        Route::delete('/members/{member}', [TeamController::class, 'destroyMember'])->name('members.destroy');
+    });
 
     Route::get('offerwall', [OfferwallController::class, 'index'])->name('offerwall.index');
 

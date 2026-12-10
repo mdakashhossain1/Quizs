@@ -6,6 +6,7 @@ import '../services/app_review_service.dart';
 import '../services/auth_service.dart';
 import '../services/profile_stats_service.dart';
 import '../services/sound_service.dart';
+import '../services/team_service.dart';
 import '../widgets/design_widgets.dart';
 import '../widgets/quiz_bottom_nav.dart';
 import '../widgets/shimmer_loading.dart';
@@ -22,13 +23,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _notificationEnabled = true;
   ProfileStats _stats = ProfileStats.empty;
   bool _statsLoading = true;
+  bool _teamEnabled = false;
 
   @override
   void initState() {
     super.initState();
     AppLanguage.instance.addListener(_onLanguageChanged);
     _loadStats();
+    _loadTeamAccess();
     _loadSoundPreference();
+  }
+
+  Future<void> _loadTeamAccess() async {
+    try {
+      final state = await TeamService.instance.fetch();
+      if (mounted) setState(() => _teamEnabled = state.enabled);
+    } catch (_) {
+      if (mounted) setState(() => _teamEnabled = false);
+    }
   }
 
   Future<void> _loadSoundPreference() async {
@@ -454,7 +466,7 @@ Legal Inquiries: quizsappliaction@gmail.com
 
   @override
   Widget build(BuildContext context) => DesignCanvas(
-    adTop: 760,
+    adTop: _teamEnabled ? 810 : 760,
     adBefore: 890,
     color: Colors.white,
     topColor: Colors.white,
@@ -722,10 +734,30 @@ Legal Inquiries: quizsappliaction@gmail.com
         ),
       ),
 
+      if (_teamEnabled)
+        at(
+          34,
+          694,
+          344,
+          42,
+          AnimatedSection(
+            delay: const Duration(milliseconds: 270),
+            child: _MenuTile(
+              title: AppStrings.t('team_title'),
+              onTap: () => Navigator.of(context).pushNamed('/team'),
+              trailing: const Icon(
+                Icons.groups_rounded,
+                size: 20,
+                color: QuizColors.purple,
+              ),
+            ),
+          ),
+        ),
+
       // Log Out Button
       at(
         116,
-        698,
+        _teamEnabled ? 748 : 698,
         180,
         44,
         AnimatedSection(

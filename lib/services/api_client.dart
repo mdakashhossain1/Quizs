@@ -52,6 +52,14 @@ class ApiClient {
     return _decode(response);
   }
 
+  Future<Map<String, dynamic>> delete(String path) async {
+    final response = await _send((client) => client.delete(
+          Uri.parse('$baseUrl$path'),
+          headers: _headers,
+        ));
+    return _decode(response);
+  }
+
   Future<Map<String, dynamic>> post(String path, {Map<String, dynamic>? body}) async {
     final response = await _send((client) => client.post(
           Uri.parse('$baseUrl$path'),
